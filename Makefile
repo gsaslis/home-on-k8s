@@ -37,10 +37,13 @@ dashboard: dashboard-install dashboard-user
 
 .PHONY: home-assistant
 home-assistant:
-	helm install homeassistant k8s-at-home/home-assistant \
+	helm upgrade --install homeassistant k8s-at-home/home-assistant \
 		--namespace homeassistant \
 		--create-namespace \
-		--values home-assistant/hass.values.yaml
+		--values home-assistant/hass.values.yaml \
+		--atomic \
+		--timeout 5m \
+		--history-max 5
 
 .PHONY: mosquitto
 mosquitto:
