@@ -26,6 +26,15 @@ resources:
    cpu: 500m
    memory: 1Gi
 
+probes:
+  startup:
+    enabled: true
+    custom: false
+    spec:
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 60   # 30s + 60×10s = up to 10.5 min to come up
 
 # -- Configures service settings for the chart. Normally this does not need to be modified.
 # @default -- See values.yaml
