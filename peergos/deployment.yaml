@@ -29,7 +29,7 @@ spec:
       containers:
         - name: peergos-webdav
           image: ghcr.io/peergos/web-ui:master
-          #imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           args: [
             "webdav",
             "-username", "yorgos",
