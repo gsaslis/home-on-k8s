@@ -7,7 +7,7 @@ image:
   repository: nextcloud
 #  tag: 22.2.5-fpm-alpine
   tag: 23.0-fpm-alpine
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
 
 nameOverride: ""
 fullnameOverride: ""
@@ -106,7 +106,17 @@ nextcloud:
       password: pass
   # PHP Configuration files
   # Will be injected in /usr/local/etc/php/conf.d for apache image and in /usr/local/etc/php-fpm.d when nginx.enabled: true
-  phpConfigs: {}
+  phpConfigs:
+    www.conf: |-
+      [www]
+      user = www-data
+      group = www-data
+      pm = dynamic
+      pm.max_children = 24
+      pm.start_servers = 12
+      pm.min_spare_servers = 8
+      pm.max_spare_servers = 12
+
   # Default config files
   # IMPORTANT: Will be used only if you put extra configs, otherwise default will come from nextcloud itself
   # Default confgurations can be found here: https://github.com/nextcloud/docker/tree/master/16.0/apache/config
