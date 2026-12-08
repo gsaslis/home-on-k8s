@@ -27,6 +27,16 @@ dashboard-user:
 .PHONY: dashboard
 dashboard: dashboard-install dashboard-user
 
+# Opens the dashboard from this computer only: prints a view-only login token that expires
+# after an hour, then forwards https://localhost:8443 to the dashboard until Ctrl-C.
+.PHONY: dashboard-open
+dashboard-open:
+	@$(KCONF) kubectl -n kubernetes-dashboard create token dashboard-viewer --duration=1h
+	@echo
+	@echo "Log in at https://localhost:8443 with the token above. The browser warns about the"
+	@echo "dashboard's own certificate; that connection stays on this computer. Ctrl-C to close."
+	$(KCONF) kubectl -n kubernetes-dashboard port-forward --address 127.0.0.1 svc/kubernetes-dashboard 8443:443
+
 .PHONY: home-assistant
 home-assistant:
 	helm install homeassistant k8s-at-home/home-assistant \

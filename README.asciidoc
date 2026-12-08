@@ -102,17 +102,11 @@ Please note that there is also another direcotry called `fast` inside `nfs-subdi
 
 `make dashboard`
 
-//todo document kubectl patch on traefik, with `--serversTransport.insecureSkipVerify=true` that allows to expose k8s dashboard
+The dashboard is not published through Traefik: only your own computer reaches it. To open it, run:
 
-To log in to the dashboard, you need to create a token:
+`make dashboard-open`
 
-`kubectl --namespace kubernetes-dashboard create token admin-user`
-
-Use the token to log in, or add an entry to your `KUBECONFIG`:
-
-```
-    token: <the value you got from the above command>
-```
+It prints a login token that can only look, and expires after an hour, then forwards https://localhost:8443 to the dashboard until you stop it with Ctrl-C. The browser warns about the dashboard's own certificate; that connection never leaves your computer, and reaches the cluster through the Kubernetes API. To change anything, use `kubectl`.
 
 == Install Smart Home applications
 

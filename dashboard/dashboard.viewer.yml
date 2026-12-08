@@ -1,0 +1,7 @@
+# The account the dashboard's logins use. `make dashboard-open` prints a token for it that
+# expires after an hour; there is no permanent token.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dashboard-viewer
+  namespace: kubernetes-dashboard
