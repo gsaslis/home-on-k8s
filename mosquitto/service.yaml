@@ -1,3 +1,6 @@
+# A NodePort, because devices on the LAN (a Tasmota switch) connect from outside the
+# cluster. Home Assistant uses the cluster address, 
+# mosquitto-tcp.mosquitto.svc.cluster.local:1883.
 apiVersion: v1
 kind: Service
 metadata:

@@ -167,9 +167,17 @@ I need my smart home automation software to access my smart devices (shelly/sono
 
 Instead of doing that, I can add 2 `A` records for `mosquitto.k3s.yorgos.net.gr`, for IP addresses `192.168.100.180` and `192.168.100.181` and my smart home setup will survive outages of one of the two nodes !! (I only run a single instance of mosquitto, but kubernetes will ensure it always runs on one of these two nodes and this way the clients will always find and connect to it!)
 
+Mosquitto only accepts clients that log in. Its users, and the topics each of them may read and write, are in `mosquitto/configmap.yaml`. Their passwords are in the Secret `mosquitto-passwd`, which is never committed. Create it before the first install, and again whenever a password changes:
+
+`make mosquitto-passwd`
+
+It asks for a password for each user, `homeassistant` and `tasmota`, and stores only their hashes. After changing a password, restart Mosquitto so it reads the new one: `kubectl -n mosquitto rollout restart deployment/mosquitto`.
+
 To install mosquitto itself, use:
 
 `make mosquitto`
+
+Then give each client its user and password: Home Assistant in its MQTT integration, each Tasmota device under _Configuration -> Configure MQTT_. Home Assistant runs in the cluster and can use `mosquitto-tcp.mosquitto.svc.cluster.local`, port 1883; devices on the LAN use the node port, 31883.
 
 === Home-Assistant
 

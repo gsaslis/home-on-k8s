@@ -2,15 +2,31 @@ apiVersion: v1
 data:
   mosquitto.conf: |
     listener 1883
-    allow_anonymous true
+    allow_anonymous false
+    password_file /mosquitto/auth/passwd
+    acl_file /mosquitto/auth/acl
     persistence true
     persistence_location /mosquitto/data
     autosave_interval 1800
     include_dir /mosquitto/configinc
+  # Which user may read and write which topics. The passwords are not here: they are in
+  # the Secret mosquitto-passwd, which `make mosquitto-passwd` creates.
+  acl: |
+    # Home Assistant: every topic.
+    user homeassistant
+    topic readwrite #
+
+    # Tasmota devices: they take commands, and publish their state, telemetry and the
+    # discovery messages of Home Assistant's Tasmota integration.
+    user tasmota
+    topic read cmnd/#
+    topic write stat/#
+    topic write tele/#
+    topic write tasmota/discovery/#
 kind: ConfigMap
 metadata:
   labels:
     app.kubernetes.io/instance: mosquitto
     app.kubernetes.io/name: mosquitto
-    app.kubernetes.io/version: 2.0.11
+    app.kubernetes.io/version: 2.0.23
   name: mosquitto-config

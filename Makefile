@@ -37,7 +37,28 @@ home-assistant:
 .PHONY: mosquitto
 mosquitto:
 	$(KCONF) kubectl create namespace mosquitto || true
+	@$(KCONF) kubectl -n mosquitto get secret mosquitto-passwd >/dev/null || { echo "Run 'make mosquitto-passwd' first: Mosquitto cannot start without its passwords."; exit 1; }
 	$(KCONF) kubectl apply --filename=mosquitto/ --namespace mosquitto
+
+# Creates or replaces the Secret holding the passwords of Mosquitto's users. It asks for each
+# password twice, in a short-lived pod; only the password hashes are stored.
+.PHONY: mosquitto-passwd
+mosquitto-passwd:
+	$(KCONF) kubectl create namespace mosquitto || true
+	$(KCONF) kubectl -n mosquitto delete pod mosquitto-passwd --ignore-not-found --now
+	$(KCONF) kubectl -n mosquitto run mosquitto-passwd --image=eclipse-mosquitto:2.0.23 --restart=Never --command -- sleep 600
+	$(KCONF) kubectl -n mosquitto wait --for=condition=Ready --timeout=2m pod/mosquitto-passwd
+	$(KCONF) kubectl -n mosquitto exec -it mosquitto-passwd -- sh -c 'for u in homeassistant tasmota; do echo "Password for MQTT user $$u"; mosquitto_passwd $$([ -f /tmp/passwd ] || echo -c) /tmp/passwd $$u || exit 1; done'
+	tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT && \
+	$(KCONF) kubectl -n mosquitto exec mosquitto-passwd -- cat /tmp/passwd > "$$tmp" && test -s "$$tmp" && \
+	$(KCONF) kubectl -n mosquitto create secret generic mosquitto-passwd --from-file=passwd="$$tmp" --dry-run=client -o yaml | $(KCONF) kubectl apply -f -
+	$(KCONF) kubectl -n mosquitto delete pod mosquitto-passwd --now
+
+# Tests the Mosquitto manifests in Docker: logins, what each user may read and write, the
+# init container, and the upgrade from 2.0.11. Changes nothing on the cluster.
+.PHONY: mosquitto-test
+mosquitto-test:
+	bash mosquitto/test/e2e.sh
 
 .PHONY: mariadb
 mariadb:

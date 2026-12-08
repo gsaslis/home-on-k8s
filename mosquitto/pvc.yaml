@@ -4,7 +4,7 @@ metadata:
   labels:
     app.kubernetes.io/instance: mosquitto
     app.kubernetes.io/name: mosquitto
-    app.kubernetes.io/version: 2.0.11
+    app.kubernetes.io/version: 2.0.23
   name: mosquitto-configinc
 spec:
   accessModes:
@@ -20,7 +20,7 @@ metadata:
   labels:
     app.kubernetes.io/instance: mosquitto
     app.kubernetes.io/name: mosquitto
-    app.kubernetes.io/version: 2.0.11
+    app.kubernetes.io/version: 2.0.23
   name: mosquitto-data
 spec:
   accessModes:
