@@ -28,7 +28,7 @@ spec:
             claimName: piper-data
       containers:
         - name: piper
-          image: rhasspy/wyoming-piper:1.3.2
+          image: rhasspy/wyoming-piper:2.5.4
           #imagePullPolicy: IfNotPresent
           args:
             - --voice
@@ -43,9 +43,9 @@ spec:
           volumeMounts:
             - mountPath: /data
               name: data
+          readinessProbe: { tcpSocket: { port: 10200 } }
           resources:
             limits:
-              cpu: 12000m
               memory: 512Mi
             requests:
               cpu: 100m

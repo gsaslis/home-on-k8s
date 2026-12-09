@@ -22,17 +22,26 @@ spec:
         app.kubernetes.io/instance: whisper-stt
         app.kubernetes.io/name: whisper-stt
     spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: k3s.yorgos.net.gr/cpu
+                    operator: In
+                    values: [ "fast" ]
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: whisper-data
       containers:
         - name: whisper
-          image: rhasspy/wyoming-whisper:1.0.0
+          image: rhasspy/wyoming-whisper:3.9.1
           #imagePullPolicy: IfNotPresent
           args:
             - --model
-            - tiny-int8
+            - small-int8
             - --language
             - en
           env:
@@ -45,10 +54,10 @@ spec:
           volumeMounts:
             - mountPath: /data
               name: data
+          readinessProbe: { tcpSocket: { port: 10300 } }
           resources:
             limits:
-              cpu: 12000m
               memory: 1Gi
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 1
+              memory: 512Mi
