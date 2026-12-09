@@ -51,7 +51,7 @@ home-assistant:
 		--create-namespace \
 		--values home-assistant/hass.values.yaml \
 		--atomic \
-		--timeout 5m \
+		--timeout 15m \
 		--history-max 5
 
 .PHONY: mosquitto
@@ -114,7 +114,6 @@ nfs-install:
   # 2 storage classes: one for SSD, one for HDD.
 	#$(KCONF) kubectl apply --filename=nfs-subdir/fast/
 
-
 open-webui/values.yaml:
 	helm show values open-webui/open-webui > $@
 
@@ -153,8 +152,6 @@ sealed-secrets:
 		-f sealed-secrets/helm/values.yaml
 
 
-
-
 .PHONY: shairport-sync
 shairport-sync:
 	$(KCONF) kubectl create namespace shairport-sync || true
@@ -177,3 +174,7 @@ voice:
 	$(KCONF) kubectl create namespace voice || true
 	$(KCONF) kubectl apply --filename=voice/pvc/ --namespace voice
 	$(KCONF) kubectl apply --filename=voice/ --namespace voice
+
+# Check http://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
+help: ## Print this help.
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
