@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: homeassistant-udp-nodeport
+  namespace: homeassistant
+spec:
+  selector:
+    app.kubernetes.io/name: homeassistant
+  type: NodePort
+  ports:
+  - name: mqtt-udp
+    nodePort: 5683  # External UDP port (can be changed if needed)
+    port: 5683
+    protocol: UDP
+  clusterIP: None    # Headless service - no virtual IP, direct pod access
