@@ -133,6 +133,8 @@ sealed-secrets:
 		-f sealed-secrets/helm/values.yaml
 
 
+
+
 .PHONY: shairport-sync
 shairport-sync:
 	$(KCONF) kubectl create namespace shairport-sync || true
@@ -150,8 +152,8 @@ unifi-controller:
 	$(KCONF) kubectl apply --filename=unifi-controller/secret/secret.yaml --namespace unifi
 	$(KCONF) kubectl apply --filename=unifi-controller/ --namespace unifi
 
-.PHONY: whisper-stt
-whisper-stt:
-	$(KCONF) kubectl create namespace whisper-stt || true
-	$(KCONF) kubectl apply --filename=whisper-stt/pvc/ --namespace whisper-stt
-	$(KCONF) kubectl apply --filename=whisper-stt/ --namespace whisper-stt
+.PHONY: whisper-stt voice
+voice:
+	$(KCONF) kubectl create namespace voice || true
+	$(KCONF) kubectl apply --filename=voice/pvc/ --namespace voice
+	$(KCONF) kubectl apply --filename=voice/ --namespace voice
