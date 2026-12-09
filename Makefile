@@ -124,11 +124,13 @@ pihole:
     	--create-namespace \
     	--values pi-hole/pihole.values.yml
 
-.PHONY: piper-tts
-piper-tts:
-	$(KCONF) kubectl create namespace piper-tts || true
-	$(KCONF) kubectl apply --filename=piper-tts/pvc/ --namespace piper-tts
-	$(KCONF) kubectl apply --filename=piper-tts/ --namespace piper-tts
+.PHONY: sealed-secrets
+sealed-secrets:
+	helm repo add sealed-secrets https://bitnami.github.io/sealed-secrets || true
+	# helm repo update
+	helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
+		--namespace kube-system \
+		-f sealed-secrets/helm/values.yaml
 
 
 .PHONY: shairport-sync
