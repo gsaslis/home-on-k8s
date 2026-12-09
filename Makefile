@@ -114,6 +114,17 @@ nfs-install:
   # 2 storage classes: one for SSD, one for HDD.
 	#$(KCONF) kubectl apply --filename=nfs-subdir/fast/
 
+
+open-webui/values.yaml:
+	helm show values open-webui/open-webui > $@
+
+.PHONY: open-webui
+open-webui: open-webui/values.yaml
+	helm upgrade --install open-webui open-webui/open-webui \
+          --namespace open-webui \
+          --create-namespace \
+          --values open-webui/values.yaml
+
 .PHONY: peergos-webdav
 peergos-webdav:
 	$(KCONF) kubectl create namespace peergos || true
