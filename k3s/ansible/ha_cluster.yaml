@@ -34,6 +34,25 @@
       when: armbian_release.stat.exists
       notify: reboot-pi
 
+    - name: Ensure the NFS client is installed
+      ansible.builtin.apt:
+        name: nfs-common
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Check for the SD-card swap service
+      stat:
+        path: /lib/systemd/system/dphys-swapfile.service
+      register: dphys_swapfile_service
+
+    - name: Ensure the SD-card swap file is off
+      ansible.builtin.systemd:
+        name: dphys-swapfile
+        state: stopped
+        enabled: false
+      when: dphys_swapfile_service.stat.exists
+
 
 - name: Build a cluster with HA control plane
   hosts: k3s_cluster
