@@ -1,0 +1,26 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: crawl4ai, namespace: crawl4ai }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: crawl4ai } }
+  template:
+    metadata: { labels: { app: crawl4ai } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: crawl4ai
+          image: unclecode/crawl4ai:0.9.5
+          ports: [{ containerPort: 11235 }]
+          envFrom: [{ secretRef: { name: crawl4ai-token } }]
+          resources:
+            requests: { memory: 2Gi, cpu: 500m }
+            limits:   { memory: 4Gi }
+          readinessProbe:
+            httpGet: { path: /health, port: 11235 }
+            initialDelaySeconds: 10
+          volumeMounts: [{ name: shm, mountPath: /dev/shm }]
+      volumes:
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 1Gi }

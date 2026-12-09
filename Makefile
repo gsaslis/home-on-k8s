@@ -23,6 +23,15 @@ cert-manager:
       --set crds.enabled=true
 	$(KCONF) kubectl apply --kustomize=cert-manager/overlays/$(ENVIRONMENT) --namespace cert-manager
 
+crawl4ai/sealed_secret.yaml:
+	kubeseal -f crawl4ai/secret/secret.yaml -w crawl4ai/sealed_secret.yaml --namespace crawl4ai
+
+.PHONY: crawl4ai
+crawl4ai: crawl4ai/sealed_secret.yaml
+	$(KCONF) kubectl create namespace crawl4ai || true
+	$(KCONF) kubectl apply --filename=crawl4ai/ --namespace crawl4ai
+
+
 .PHONY: dashboard-install
 dashboard-install:
 	echo $(VERSION_KUBE_DASHBOARD)
