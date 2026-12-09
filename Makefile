@@ -56,6 +56,13 @@ mariadb:
 	$(KCONF) kubectl apply --filename=photoprism/mariadb/storage/ --namespace databases
 	$(KCONF) kubectl apply --filename=photoprism/mariadb/ --namespace databases
 
+.PHONY: mongodb
+mongodb:
+	$(KCONF) kubectl create namespace databases || true
+	$(KCONF) kubectl apply --filename=unifi-controller/secret/secret.yaml --namespace databases
+	$(KCONF) kubectl apply --filename=unifi-controller/mongodb/storage/ --namespace databases
+	$(KCONF) kubectl apply --filename=unifi-controller/mongodb --namespace databases
+
 .PHONY: mimic3
 mimic3:
 	$(KCONF) kubectl create namespace mycroft || true
@@ -138,6 +145,7 @@ traefik:
 .PHONY: unifi-controller
 unifi-controller:
 	$(KCONF) kubectl create namespace unifi || true
+	$(KCONF) kubectl apply --filename=unifi-controller/secret/secret.yaml --namespace unifi
 	$(KCONF) kubectl apply --filename=unifi-controller/ --namespace unifi
 
 .PHONY: whisper-stt

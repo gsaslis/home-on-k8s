@@ -16,6 +16,7 @@ spec:
         app: unifi-controller
     spec:
       hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       containers:
         - env:
             - name: MEM_LIMIT
@@ -26,7 +27,16 @@ spec:
               value: "1000"
             - name: PUID
               value: "1000"
-          image: lscr.io/linuxserver/unifi-controller:7.3.76
+            - name: TZ
+              value: Europe/Athens
+            - name: MONGO_HOST
+              value: unifi-db.databases.svc.cluster.local
+            - name: MONGO_PORT
+              value: "27017"
+          envFrom:
+            - secretRef:
+                name: unifi-db-credentials
+          image: lscr.io/linuxserver/unifi-network-application:10.4.57
           name: unifi-controller
           resources:
             requests:
@@ -55,4 +65,4 @@ spec:
       volumes:
         - name: unifi
           persistentVolumeClaim:
-            claimName: unifi
+            claimName: unifi-network-app
