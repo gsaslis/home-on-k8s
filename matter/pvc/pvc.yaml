@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: matterjs-data
+  namespace: matter
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: managed-nfs-storage
+  resources:
+    requests:
+      storage: 1Gi

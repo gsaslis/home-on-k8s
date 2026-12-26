@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: matterjs-server
+  namespace: matter
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: matterjs-server
+  template:
+    metadata:
+      labels:
+        app: matterjs-server
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: matterjs-server
+          image: ghcr.io/matter-js/matterjs-server:stable   # not verified; check the Docker guide for the current tag
+          env:
+            - name: STORAGE_PATH
+              value: /data
+            - name: PORT
+              value: "5580"
+            - name: LOG_LEVEL
+              value: info
+            - name: TZ
+              value: Europe/Athens
+          ports:
+            - containerPort: 5580
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            tcpSocket:
+              port: 5580
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            tcpSocket:
+              port: 5580
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: matterjs-data
